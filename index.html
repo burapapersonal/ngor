@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ถึงป๋วย จากหมี</title>
+<meta name="theme-color" content="#1f2a55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#fff8ef; --pink:#ff7a9c; --deep:#3a2033; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; background:#1f2a55; color:var(--ink);
+    font-family:'Mali', system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
+
+  #world { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .vignette { position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(10,6,25,.38)); }
+
+  /* ---------- world transitions ---------- */
+  .sky   { transition:opacity 2.8s ease; }
+  .fade  { transition:opacity 2.4s ease; }
+  #sun   { transition:transform 4.5s cubic-bezier(.4,0,.2,1); }
+  #tint  { transition:fill 2.6s ease, opacity 2.6s ease; }
+  .idle, .idle * { animation-play-state:paused !important; }
+
+  .star { animation:twinkle var(--d) ease-in-out var(--dl) infinite alternate; }
+  @keyframes twinkle { from { opacity:.15 } to { opacity:1 } }
+
+  .cloud { animation:cloud var(--d) ease-in-out infinite alternate; }
+  @keyframes cloud { from { transform:translateX(-70px) } to { transform:translateX(70px) } }
+
+  /* flowers */
+  .sw { transform-box:fill-box; transform-origin:50% 100%;
+        animation:sway var(--sd) ease-in-out var(--sdl) infinite alternate; }
+  @keyframes sway { from { transform:rotate(-3deg) } to { transform:rotate(3.5deg) } }
+  .gsw { transform-box:fill-box; transform-origin:50% 100%;
+         animation:gsway var(--sd) ease-in-out infinite alternate; }
+  @keyframes gsway { from { transform:skewX(-4deg) } to { transform:skewX(4deg) } }
+
+  .fl .stem  { stroke-dasharray:1; stroke-dashoffset:1;
+               transition:stroke-dashoffset 1.3s ease var(--dl); }
+  .fl .leaf  { transform:scale(0); transform-box:fill-box; transform-origin:0% 100%;
+               transition:transform .9s ease calc(var(--dl) + .7s); }
+  .fl .bloom { transform:scale(0) rotate(-50deg); transform-box:fill-box; transform-origin:50% 50%;
+               transition:transform 1.5s cubic-bezier(.2,1.5,.4,1) calc(var(--dl) + 1s); }
+  .fl.on .stem  { stroke-dashoffset:0; }
+  .fl.on .leaf  { transform:scale(1); }
+  .fl.on .bloom { transform:scale(1) rotate(0deg); }
+
+  /* particles */
+  .drop { animation:fall var(--d) linear var(--dl) infinite; }
+  @keyframes fall { from { transform:translate(0,0) } to { transform:translate(-330px,1100px) } }
+
+  .pt { animation:drift var(--d) linear var(--dl) infinite; }
+  @keyframes drift {
+    from { transform:translate(var(--x), -40px) rotate(0deg) }
+    to   { transform:translate(calc(var(--x) + var(--dx)), 1040px) rotate(560deg) } }
+  .pf { transform-box:fill-box; transform-origin:50% 50%;
+        animation:flutter var(--f) ease-in-out infinite alternate; }
+  @keyframes flutter { from { transform:scaleX(1) } to { transform:scaleX(.18) } }
+
+  .ff { animation:ffmove var(--d) ease-in-out var(--dl) infinite alternate,
+                  blink var(--b) ease-in-out var(--dl) infinite alternate; }
+  @keyframes ffmove {
+    0%   { transform:translate(0,0) }
+    33%  { transform:translate(var(--ax), var(--ay)) }
+    66%  { transform:translate(var(--bx), var(--by)) }
+    100% { transform:translate(var(--cx), var(--cy)) } }
+  @keyframes blink { 0%,20% { opacity:.1 } 100% { opacity:1 } }
+
+  .ht { transform-box:fill-box; transform-origin:50% 50%;
+        animation:rise var(--d) cubic-bezier(.3,.6,.5,1) forwards; }
+  @keyframes rise {
+    0%   { transform:translate(0,0) scale(.2) rotate(0deg); opacity:0 }
+    12%  { opacity:.95 }
+    100% { transform:translate(var(--dx), -760px) scale(var(--s)) rotate(var(--r)); opacity:0 } }
+
+  /* ---------- bear ---------- */
+  #bpos { transition:transform 1.9s cubic-bezier(.45,0,.25,1); }
+  #bearRoot.hide #bpos { transform:translate(-110px,62px); }
+  #bearRoot.peek #bpos { transform:translate(-110px,2px); }
+  #bearRoot.out  #bpos { transform:translate(5px,0px); }
+  .peeker, .hopper, .wiggle, .bush, .breathe, .head, .headwrap, .arm, .ear, .ear-tw, .spk, .bpop
+    { transform-box:fill-box; }
+  .peeker { transform-origin:50% 100%; }
+  #bearRoot.hide .peeker { animation:peekloop 8s cubic-bezier(.45,0,.55,1) infinite; }
+  #bearRoot.peek .peeker { animation:peekbob 4.5s ease-in-out infinite; }
+  @keyframes peekloop {
+    0%,10%  { transform:translate(0,0) }
+    28%     { transform:translate(0,-100px) }
+    40%     { transform:translate(-10px,-100px) rotate(-7deg) }
+    58%     { transform:translate(10px,-100px) rotate(7deg) }
+    74%     { transform:translate(0,-100px) }
+    92%,100%{ transform:translate(0,0) } }
+  @keyframes peekbob {
+    0%,100% { transform:translate(0,0) rotate(0deg) }
+    25%     { transform:translate(-16px,-6px) rotate(-9deg) }
+    50%     { transform:translate(0,0) rotate(0deg) }
+    75%     { transform:translate(14px,-5px) rotate(8deg) } }
+  .bush { transform-origin:50% 100%; }
+  #bearRoot.hide .bush { animation:rustle 7s ease-in-out infinite; }
+  #bearRoot.peek .bush { animation:rustle2 4.5s ease-in-out infinite; }
+  @keyframes rustle { 0%,16%,30%,76%,90%,100% { transform:none } 20%,82% { transform:rotate(-1.6deg) scale(1.012) } 25%,86% { transform:rotate(1.6deg) } }
+  @keyframes rustle2 { 0%,100% { transform:none } 25% { transform:rotate(-1deg) } 75% { transform:rotate(1deg) } }
+
+  .wiggle { transform-origin:50% 100%; animation:duk 2.6s ease-in-out infinite; }
+  #bear.sad .wiggle { animation-duration:3.4s; }
+  @keyframes duk { 0%,100% { transform:rotate(-2.5deg) } 50% { transform:rotate(2.5deg) } }
+  .hopper { transform-origin:50% 100%; }
+  #bear.jump .hopper { animation:hop 1.1s ease-in-out infinite; }
+  @keyframes hop {
+    0%      { transform:translateY(0) scale(1.08,.92) }
+    30%     { transform:translateY(-42px) scale(.94,1.07) }
+    55%     { transform:translateY(0) scale(1.1,.9) }
+    70%,100%{ transform:translateY(0) scale(1,1) } }
+  .breathe { transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform:scale(1.035,1.045) } }
+
+  #bear .q { opacity:0; transition:opacity .8s ease; }
+  #bear.calm .eyes-open, #bear.calm .mouth-calm,
+  #bear.sad .eyes-open, #bear.sad .brows, #bear.sad .tear, #bear.sad .mouth-sad,
+  #bear.happy .eyes-happy, #bear.happy .mouth-happy, #bear.happy .sparkles,
+  #bear.hope .sparkles, #bear.nervous .sweat,
+  #bear.rain #umb, #bear.flower #held { opacity:1; }
+  #bear .blush { opacity:.35; transition:opacity .8s ease; }
+  #bear.blush .blush { opacity:.85; }
+
+  .arm { transform-origin:50% 8%; transition:transform .9s cubic-bezier(.3,1.4,.5,1); }
+  #bear.rain .arm-r   { transform:rotate(-12deg); }
+  #bear.flower .arm-r { transform:rotate(-30deg); }
+  #bear.sorry .arm-l  { animation:fidl 1.3s ease-in-out infinite alternate; }
+  #bear.sorry .arm-r  { animation:fidr 1.3s ease-in-out -.65s infinite alternate; }
+  #bear.pinky .arm-r  { animation:wave 1.1s ease-in-out infinite alternate; }
+  @keyframes fidl { from { transform:rotate(-31deg) } to { transform:rotate(-40deg) } }
+  @keyframes fidr { from { transform:rotate(31deg) } to { transform:rotate(40deg) } }
+  @keyframes wave { from { transform:rotate(-138deg) } to { transform:rotate(-162deg) } }
+
+  .ear { transform-origin:50% 100%; transition:transform .8s ease; }
+  #bear.sad .ear-l, #bear.plead .ear-l { transform:translateY(5px) rotate(-30deg); }
+  #bear.sad .ear-r, #bear.plead .ear-r { transform:translateY(5px) rotate(30deg); }
+  .ear-tw { transform-origin:50% 100%; animation:twitch 5.5s ease-in-out infinite; }
+  .ear-r .ear-tw { animation-delay:-2.7s; }
+  @keyframes twitch { 0%,88%,100% { transform:none } 92% { transform:rotate(-14deg) } 96% { transform:rotate(6deg) } }
+
+  .headwrap { transform-origin:50% 100%; transition:transform 1.2s ease; }
+  #bear.sad .headwrap   { transform:translateY(8px) rotate(-6deg); }
+  #bear.happy .headwrap { transform:rotate(5deg); }
+  #bear.nod .headwrap   { animation:nod .9s ease-in-out; }
+  @keyframes nod { 0%,100% { transform:none } 30% { transform:translateY(8px) rotate(2deg) } 55% { transform:translateY(-2px) } 75% { transform:translateY(5px) } }
+  .head { transform-origin:50% 100%; animation:tilt 6s ease-in-out infinite alternate; }
+  @keyframes tilt { from { transform:rotate(-4deg) } to { transform:rotate(4deg) } }
+  .blinker { transform-box:fill-box; transform-origin:50% 50%; animation:eyeblink 4.6s infinite; }
+  @keyframes eyeblink { 0%,92%,100% { transform:scaleY(1) } 95% { transform:scaleY(.1) } }
+  .tearp { animation:tearfall 2.6s ease-in infinite; }
+  @keyframes tearfall { 0% { transform:translateY(0); opacity:0 } 15% { opacity:1 } 100% { transform:translateY(26px); opacity:0 } }
+  .sweatp { animation:sweat 2.2s ease-in-out infinite; }
+  @keyframes sweat { 0%,100% { transform:translateY(0) } 50% { transform:translateY(5px) } }
+  .spk { transform-origin:50% 50%; animation:sparkle 1.6s ease-in-out var(--dl) infinite; }
+  @keyframes sparkle { 0%,100% { transform:scale(.3) rotate(0deg); opacity:.3 } 50% { transform:scale(1.15) rotate(45deg); opacity:1 } }
+
+  #bubble { transition:transform 1.9s cubic-bezier(.45,0,.25,1), opacity .4s ease; }
+  #bubble.off { opacity:0; }
+  #bearRoot.out  #bubble { transform:translate(-26px,-132px); }
+  #bearRoot.peek #bubble { transform:translate(-92px,-128px); }
+  #bearRoot.hide #bubble { transform:translate(-72px,-96px); }
+  .bfloat { animation:bfloat 2.8s ease-in-out infinite alternate; }
+  @keyframes bfloat { from { transform:translateY(0) } to { transform:translateY(-5px) } }
+  .bpop { transform-origin:0% 100%; }
+  .bpop.pop { animation:pop .7s cubic-bezier(.3,1.7,.5,1); }
+  @keyframes pop { from { transform:scale(0) } to { transform:scale(1) } }
+
+  /* ---------- สีหน้า: จมูก แก้ม ปาก ตา ---------- */
+  .muzzle, .nose, .mouth-talk, .mouth-calm, .mouth-sad, .mouth-happy, .eyes-happy, #bear .blush, .look,
+  .gnose, .g-blush, .g-pout, .g-smile, .g-open, .g-neutral, .g-eyes-happy, .brows
+    { transform-box:fill-box; transform-origin:50% 50%; }
+  .nose  { animation:sniff 4.2s ease-in-out infinite; }
+  .gnose { animation:sniff 5s ease-in-out -2s infinite; }
+  @keyframes sniff { 0%,68%,100% { transform:none } 72% { transform:scale(1.18,.88) translateY(-1px) }
+                     76% { transform:scale(.94,1.08) } 80% { transform:scale(1.15,.9) } 84% { transform:none } }
+  #bear .blush, .g-blush { animation:cheek 2.8s ease-in-out infinite; }
+  @keyframes cheek { 50% { transform:scale(1.18) } }
+  #bear.happy .blush, #girl.happy .g-blush, #girl.hug .g-blush { animation-duration:1.1s; }
+  #girl.upset .g-blush { animation:puff 1.5s ease-in-out infinite; }
+  @keyframes puff { 0%,100% { transform:scale(1) } 50% { transform:scale(1.45,1.3) } }
+  .mouth-calm { animation:smirk 4.6s ease-in-out infinite; }
+  @keyframes smirk { 0%,55%,100% { transform:none } 62%,80% { transform:scale(1.2,1.15) translateY(-.5px) } }
+  .mouth-sad { animation:quiver .28s ease-in-out infinite alternate; }
+  @keyframes quiver { from { transform:translateY(0) scaleX(1) } to { transform:translateY(.8px) scaleX(.9) } }
+  .mouth-happy, .g-open { transform-origin:50% 0%; animation:laugh .5s ease-in-out infinite alternate; }
+  @keyframes laugh { from { transform:scaleY(.7) } to { transform:scaleY(1.12) } }
+  .eyes-happy, .g-eyes-happy { animation:squeeze 1.1s ease-in-out infinite; }
+  @keyframes squeeze { 50% { transform:translateY(-1.5px) scaleY(1.15) } }
+  #bear.sad .brows { animation:worry 2.4s ease-in-out infinite; }
+  @keyframes worry { 50% { transform:translateY(-2px) } }
+  .look  { animation:look 7s ease-in-out infinite; }
+  .glook { animation-delay:-3s; }
+  @keyframes look { 0%,18% { transform:none } 24%,42% { transform:translate(3px,0) }
+                    48%,66% { transform:translate(-2.5px,-1px) } 72%,100% { transform:none } }
+  #girl.glance .glook { animation:glance 3.2s ease-in-out infinite; }
+  @keyframes glance { 0%,35% { transform:translate(2px,0) } 45%,70% { transform:translate(-3.5px,0) } 80%,100% { transform:translate(2px,0) } }
+  .g-pout { animation:pout 1.5s ease-in-out infinite; }
+  @keyframes pout { 50% { transform:scale(1.35,1.2) translateY(-.5px) } }
+  .g-smile { animation:gsmile 3.4s ease-in-out infinite; }
+  @keyframes gsmile { 0%,50%,100% { transform:none } 62%,85% { transform:scale(1.25,1.2) } }
+  .g-neutral { animation:hmm 5s ease-in-out infinite; }
+  @keyframes hmm { 0%,60%,100% { transform:none } 70%,85% { transform:scaleX(.7) translateX(1px) } }
+
+  /* หมีพูด: ปากขยับ จมูกกับปากกระดุ๊กกระดิ๊ก */
+  #bear .mouth-talk { opacity:0; transform-origin:50% 0%; transition:opacity .15s; }
+  #bear.talk .mouth-talk { opacity:1; animation:jaw .19s ease-in-out infinite alternate; }
+  #bear.talk .mouth-calm, #bear.talk .mouth-sad, #bear.talk .mouth-happy { opacity:0 !important; }
+  @keyframes jaw { from { transform:scaleY(.25) } to { transform:scaleY(1.1) } }
+  #bear.talk .muzzle { animation:chat .19s ease-in-out infinite alternate; }
+  @keyframes chat { to { transform:translateY(1.2px) scale(1.02,1.04) } }
+
+  /* ---------- หนูน้อยหมวกแดง (ป๋วย) ---------- */
+  #girlRoot { transition:transform 2.2s cubic-bezier(.45,0,.25,1), opacity 1.4s ease; }
+  #girlRoot.gone  { transform:translate(300px,0); opacity:0; }
+  #girlRoot.close { transform:translate(-20px,-3px); }
+  .gwig, .ghop, .ghead, .g-cape, .g-shoe-r, .g-blink { transform-box:fill-box; }
+  .gwig { transform-origin:50% 100%; animation:gsway 3.4s ease-in-out infinite alternate; }
+  @keyframes gsway { from { transform:rotate(-2deg) } to { transform:rotate(2deg) } }
+  #girl.shy .gwig { animation:shy 1.5s ease-in-out infinite alternate; }
+  @keyframes shy { from { transform:rotate(-5deg) } to { transform:rotate(5deg) } }
+  .ghop { transform-origin:50% 100%; }
+  #girl.happy .ghop { animation:hop 1.1s ease-in-out -.35s infinite; }
+  .ghead { transform-origin:50% 100%; transition:transform 1s ease; }
+  #girl.upset .ghead { transform:rotate(9deg); }
+  #girl.think .ghead { transform:rotate(-6deg); }
+  #girl.nod .ghead { animation:nod .9s ease-in-out; }
+  .gface { transition:transform .9s ease; transform:translate(-4px,0); }
+  #girl.upset .gface { transform:translate(6px,-2px); }
+  #girl.think .gface { transform:translate(5px,-3px); }
+  .g-cape { transform-origin:50% 0%; animation:cape 3s ease-in-out infinite alternate; }
+  @keyframes cape { from { transform:scaleX(1) } to { transform:scaleX(1.05) skewX(2deg) } }
+  .g-shoe-r { transform-origin:0% 100%; }
+  #girl.upset .g-shoe-r { animation:tap .45s ease-in-out infinite alternate; }
+  @keyframes tap { from { transform:rotate(0deg) } to { transform:rotate(-18deg) } }
+  .g-blink { transform-origin:50% 50%; animation:eyeblink 5.2s -1.3s infinite; }
+  .huffp { animation:huff 2.4s ease-out var(--dl) infinite; }
+  @keyframes huff { 0% { transform:translate(0,0) scale(.4); opacity:0 } 25% { opacity:.9 } 100% { transform:translate(14px,-22px) scale(1.2); opacity:0 } }
+
+  #girl .gq { opacity:0; transition:opacity .7s ease; }
+  #girl.upset .g-eyes-closed, #girl.upset .g-brows, #girl.upset .g-pout, #girl.upset .g-crossed, #girl.upset .g-huff,
+  #girl.glance .g-eyes-open, #girl.glance .g-pout, #girl.glance .g-crossed,
+  #girl.listen .g-eyes-open, #girl.listen .g-neutral, #girl.listen .g-basket,
+  #girl.soft .g-eyes-open, #girl.soft .g-smile, #girl.soft .g-basket,
+  #girl.shy .g-eyes-open, #girl.shy .g-smile,
+  #girl.happy .g-eyes-happy, #girl.happy .g-open, #girl.happy .g-basket,
+  #girl.think .g-eyes-open, #girl.think .g-neutral { opacity:1; }
+  #girl .g-blush { opacity:.35; transition:opacity .8s ease; }
+  #girl.soft .g-blush, #girl.shy .g-blush, #girl.happy .g-blush, #girl.upset .g-blush { opacity:.85; }
+
+  /* ---------- ตอนจบ: กอด + ลูบหัว ---------- */
+  .hopper { transition:transform 1s ease; }
+  #bearRoot.hug #bpos   { transform:translate(28px,0px); }
+  #bearRoot.hug .hopper { transform:none; }
+  #bearRoot.hug #bubble { transform:translate(-4px,-128px); }
+  #bear.hug .headwrap { transform:rotate(20deg); transition-delay:1.2s; }
+  #bear.hug .arm-r { transform:rotate(-100deg); transition-delay:1.4s; }
+  #bear.hug .arm-l { transform:rotate(30deg); transition-delay:1.4s; }
+  #bear.plead .eyes-open, #bear.plead .brows, #bear.plead .tear, #bear.plead .mouth-sad { opacity:1; }
+  #bear.plead .mouth-calm, #bear.plead .eyes-happy, #bear.plead .mouth-happy { opacity:0; }
+  .g-pat { transform-box:fill-box; transform-origin:100% 50%; animation:pat .55s ease-in-out infinite alternate; }
+  @keyframes pat { from { transform:rotate(-12deg) translateY(0) } to { transform:rotate(8deg) translateY(2px) } }
+  #girl.hug .g-eyes-happy, #girl.hug .g-smile { opacity:1; }
+  #girl.hug .g-pat { opacity:1; transition-delay:2s; }
+  #girl.hug .g-blush { opacity:.9; }
+  #girl.hug .ghead { transform:rotate(-4deg); transition-delay:1.6s; }
+
+  .fb { width:100%; min-height:110px; margin-top:16px; border-radius:18px; border:1px solid rgba(255,255,255,.4);
+        background:rgba(255,250,244,.94); color:#3a2033; font:inherit; font-size:17px; line-height:1.6;
+        padding:14px 16px; resize:vertical; }
+  .fb:focus { outline:2px solid #ffd1dc; outline-offset:2px; }
+  .fb::placeholder { color:#a07f8c; }
+  .status { margin-top:10px; font-size:15px; min-height:1.3em; color:#ffe1e8; }
+  .btn[disabled] { opacity:.6; pointer-events:none; }
+
+  /* วิ่งเอาร่มไปกางให้ป๋วย */
+  #bearRoot.deliver #bpos { transform:translate(38px,0px); transition-duration:1.3s; }
+  #bearRoot.hide #bpos { transition-duration:1.5s; }
+  #bearRoot.deliver #bubble { transform:translate(8px,-130px); }
+  #bear.run .wiggle { animation:runwig .24s ease-in-out infinite alternate; }
+  @keyframes runwig { from { transform:rotate(-7deg) } to { transform:rotate(7deg) } }
+  #plantUmb { opacity:0; transform:translateY(-70px); transition:opacity .4s ease, transform .7s cubic-bezier(.3,1.5,.5,1); pointer-events:none; }
+  #plantUmb.on { opacity:1; transform:none; }
+
+  /* กราบแทบเท้า: สลับกับกอด */
+  #bearRoot.hug.bow #bpos   { transform:translate(-36px,-4px); }
+  #bearRoot.hug.bow .hopper { transform:rotate(72deg); transition:transform 1s cubic-bezier(.5,0,.3,1); }
+  #bearRoot.bow .arm-r { transform:rotate(-165deg); transition-delay:0s; }
+  #bearRoot.bow .arm-l { transform:rotate(165deg); transition-delay:0s; }
+  #bearRoot.bow .headwrap { animation:kowtow .8s ease-in-out infinite; }
+  @keyframes kowtow { 0%,100% { transform:rotate(12deg) } 50% { transform:rotate(34deg) translateY(4px) } }
+  #bearRoot.bow #bubble { transform:translate(30px,-58px); }
+
+  /* ---------- story card ---------- */
+  #story { position:fixed; inset:0; display:flex; justify-content:center; align-items:flex-start;
+           padding:max(6vh, env(safe-area-inset-top)) 18px 0; pointer-events:none; }
+  #card { pointer-events:auto; width:min(640px, 100%); text-align:center;
+          padding:clamp(22px,4vw,38px) clamp(20px,4vw,44px);
+          border-radius:28px; border:1px solid rgba(255,255,255,.2);
+          background:linear-gradient(160deg, rgba(28,18,48,.42), rgba(28,18,48,.2));
+          backdrop-filter:blur(9px) saturate(1.2); -webkit-backdrop-filter:blur(9px) saturate(1.2);
+          box-shadow:0 20px 60px rgba(10,5,30,.25);
+          opacity:0; transform:translateY(-10px) scale(.98);
+          transition:opacity .5s ease, transform .6s ease; }
+  #card.show { opacity:1; transform:none; }
+  #card.away { opacity:0; transform:translateY(-30px); pointer-events:none; }
+
+  .ln { opacity:0; transform:translateY(14px); filter:blur(6px);
+        transition:opacity 1s ease, transform 1s ease, filter 1s ease; }
+  .ln.in { opacity:1; transform:none; filter:none; }
+
+  .kicker { font-size:clamp(14px,2.2vw,16px); opacity:.85; margin-bottom:6px; color:#ffd9c7; }
+  .title  { font-family:'Sriracha', 'Mali', cursive; font-weight:400; line-height:1.35;
+            font-size:clamp(30px,6vw,52px); text-shadow:0 2px 6px rgba(0,0,0,.25); margin-bottom:14px; }
+  .body   { font-size:clamp(16px,2.6vw,20px); line-height:1.8; opacity:.95; }
+  .body + .body { margin-top:4px; }
+  .list { list-style:none; text-align:left; display:inline-flex; flex-direction:column; gap:12px;
+          margin-top:4px; font-size:clamp(16px,2.6vw,19px); line-height:1.6; }
+  .list li { display:flex; gap:12px; align-items:flex-start; }
+  .list svg { flex:0 0 22px; margin-top:4px; }
+  .sign { font-family:'Sriracha', cursive; font-size:22px; margin-top:16px; color:#ffd9c7; }
+
+  .actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
+  .btn { font:inherit; font-size:17px; font-weight:500; cursor:pointer; border:0; border-radius:999px;
+         padding:12px 24px; display:inline-flex; align-items:center; gap:10px;
+         transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
+  .btn svg { width:20px; height:20px; flex:none; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:active { transform:translateY(0) scale(.97); }
+  .btn:focus-visible, .nav-btn:focus-visible, #mute:focus-visible, #peek:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+  .btn.primary { background:linear-gradient(135deg,#ff8fab,#ff6b8b); color:#fff;
+                 box-shadow:0 6px 18px rgba(30,10,30,.28); }
+  .btn.soft { background:rgba(255,255,255,.9); color:var(--deep); }
+  .btn.ghost { background:rgba(255,255,255,.08); color:var(--ink); border:1px solid rgba(255,255,255,.35); }
+  .btn.pulse { animation:pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1) } 50% { transform:scale(1.05) } }
+
+  /* ---------- nav ---------- */
+  #nav { position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translateX(-50%);
+         display:flex; align-items:center; gap:14px; padding:8px 10px; border-radius:999px;
+         background:rgba(28,18,48,.35); border:1px solid rgba(255,255,255,.18);
+         backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+         transition:opacity .5s ease; }
+  #nav.hidden { opacity:0; pointer-events:none; }
+  .nav-btn { font:inherit; font-size:15px; cursor:pointer; border:0; color:var(--ink); background:transparent;
+             display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; }
+  .nav-btn:hover { background:rgba(255,255,255,.12); }
+  .nav-btn[disabled] { opacity:.25; pointer-events:none; }
+  .nav-btn svg { width:18px; height:18px; }
+  #dots { display:flex; gap:7px; }
+  #dots span { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.3); transition:all .4s ease; }
+  #dots span.on { background:#ffd1dc; width:20px; border-radius:4px; }
+
+  #mute, #peek { position:fixed; top:max(16px, env(safe-area-inset-top)); right:16px; width:46px; height:46px;
+          border-radius:50%; border:1px solid rgba(255,255,255,.25); cursor:pointer;
+          background:rgba(28,18,48,.35); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+          display:grid; place-items:center; color:var(--ink); transition:opacity .5s ease; }
+  #mute svg, #peek svg { width:22px; height:22px; }
+  #mute.hidden, #peek.hidden { opacity:0; pointer-events:none; }
+  #mute .wave { transition:opacity .3s; } #mute .slash { opacity:0; transition:opacity .3s; }
+  #mute.muted .wave { opacity:0; } #mute.muted .slash { opacity:1; }
+  #peek { right:72px; }
+
+  .nav-btn { white-space:nowrap; }
+  #cast { transform-box:fill-box; transform-origin:50% 100%; }
+  @media (min-aspect-ratio: 1/1) { #cast { transform:scale(1.4); } }
+  @media (max-width:520px) {
+    #story { padding-top:max(14px, env(safe-area-inset-top)); padding-left:12px; padding-right:12px; }
+    #card { padding:20px 18px 22px; border-radius:24px; max-height:calc(100svh - 330px); overflow-y:auto; }
+    .title { font-size:30px; margin-bottom:10px; }
+    .body { font-size:16px; line-height:1.75; }
+    .list { font-size:15.5px; gap:10px; }
+    .btn { font-size:16px; padding:11px 20px; }
+    #nav { gap:8px; padding:6px 8px; }
+    #dots { gap:5px; } #dots span { width:6px; height:6px; } #dots span.on { width:16px; }
+    #mute, #peek { width:40px; height:40px; top:max(10px, env(safe-area-inset-top)); right:10px; }
+    #peek { right:58px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sw, .gsw, .pt, .pf, .ff, .star, .cloud, .head, .breathe, .tearp, .sweatp, .spk, .wiggle, .ear-tw, .bfloat, .gwig, .g-cape, .huffp, .g-shoe-r, .g-pat, .nose, .gnose, .look, .blush, .g-blush, .mouth-calm, .mouth-sad, .g-pout, .g-smile, .g-neutral, .btn.pulse { animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg id="world" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="sunGlow">
+      <stop offset="0" stop-color="#fff1b8" stop-opacity=".85"/>
+      <stop offset=".35" stop-color="#ffc98a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff9e6b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow">
+      <stop offset="0" stop-color="#fdf6d8" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#fdf6d8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="groundClip"><rect x="-1200" y="-2000" width="3000" height="2008"/></clipPath>
+    <mask id="dry" maskUnits="userSpaceOnUse" x="-600" y="-300" width="2800" height="1600">
+      <rect x="-600" y="-300" width="2800" height="1600" fill="#fff"/>
+      <path id="dryPath" d="" fill="#000"/>
+    </mask>
+    <radialGradient id="ffGlow">
+      <stop offset="0" stop-color="#fffbd1"/>
+      <stop offset=".3" stop-color="#ffe874" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffd23f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6cf98"/><stop offset="1" stop-color="#7fb27a"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cba6e"/><stop offset="1" stop-color="#5a9a55"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ea457"/><stop offset="1" stop-color="#3f7f43"/>
+    </linearGradient>
+  </defs>
+
+  <g id="skies"></g>
+  <g id="stars" class="fade"></g>
+  <g id="moon" class="fade" opacity="0" style="opacity:0">
+    <circle cx="1240" cy="170" r="120" fill="url(#moonGlow)"/>
+    <circle cx="1240" cy="170" r="34" fill="#f6f0d6"/>
+    <circle cx="1256" cy="160" r="30" fill="#121838"/>
+  </g>
+  <g id="sun">
+    <circle cx="1000" cy="560" r="240" fill="url(#sunGlow)"/>
+    <circle cx="1000" cy="560" r="56" fill="#fff4c9"/>
+  </g>
+  <g id="lightClouds" class="fade"></g>
+  <g id="darkClouds" class="fade" style="opacity:0"></g>
+
+  <path d="M0 610 Q 220 540 520 585 T 1100 560 T 1600 575 V1000 H0 Z" fill="url(#hillFar)"/>
+  <rect x="0" y="540" width="1600" height="120" fill="url(#mist)"/>
+  <g id="layerBack"></g>
+  <path d="M0 700 Q 380 630 820 690 T 1600 665 V1000 H0 Z" fill="url(#hillMid)"/>
+  <g id="layerMid"></g>
+
+  <path d="M0 790 Q 500 745 1000 785 T 1600 770 V1000 H0 Z" fill="url(#hillNear)"/>
+  <rect x="0" y="900" width="1600" height="100" fill="#3f7f43"/>
+  <!-- หมี + พุ่มไม้ -->
+  <g transform="translate(800 872)">
+    <g id="cast"><g id="bearRoot" class="peek">
+      <g clip-path="url(#groundClip)"><g id="bpos"><g transform="scale(.62)">
+        <ellipse cx="0" cy="2" rx="62" ry="10" fill="#183a1c" opacity=".3"/>
+        <g class="peeker"><g class="hopper"><g class="wiggle"><g id="bear" class="calm">
+          <g id="umb" class="q">
+            <path d="M14 -236 L49 -40" stroke="#5b3b2a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-102 -222 C -96 -296 120 -296 126 -222 Q 103 -238 80 -222 Q 57 -238 34 -222 Q 11 -238 -12 -222 Q -35 -238 -58 -222 Q -80 -238 -102 -222 Z" fill="#f07a9a"/>
+            <path d="M12 -275 C -10 -260 -14 -236 -12 -222 Q 1 -232 12 -226 Q 23 -232 34 -222 C 36 -236 32 -260 12 -275 Z" fill="#ffd1dc"/>
+            <path d="M12 -275 L12 -287" stroke="#5b3b2a" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="-24" cy="-7" rx="18" ry="11" fill="#93603e"/>
+          <ellipse cx="24" cy="-7" rx="18" ry="11" fill="#93603e"/>
+          <ellipse cx="-24" cy="-7" rx="8" ry="5.5" fill="#f3d3ae"/>
+          <ellipse cx="24" cy="-7" rx="8" ry="5.5" fill="#f3d3ae"/>
+          <g class="breathe">
+            <ellipse cx="0" cy="-48" rx="46" ry="46" fill="#a8714a"/>
+            <ellipse cx="0" cy="-42" rx="29" ry="30" fill="#f0cfa3"/>
+          </g>
+          <g class="arm arm-l"><ellipse cx="-40" cy="-58" rx="12" ry="22" fill="#9a6440"/><ellipse cx="-40" cy="-41" rx="7" ry="5" fill="#f3d3ae"/></g>
+          <g class="arm arm-r"><ellipse cx="40" cy="-58" rx="12" ry="22" fill="#9a6440"/><ellipse cx="40" cy="-41" rx="7" ry="5" fill="#f3d3ae"/></g>
+          <g id="held" class="q" transform="translate(62 -44)">
+            <path d="M0 0 Q 6 -32 -2 -60" stroke="#3d7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M2 -26 q 12 -10 22 -3 q -11 9 -22 3z" fill="#4f9147"/>
+            <g transform="translate(-2 -62) scale(1.25)" id="heldHead"></g>
+            <circle cx="0" cy="0" r="8" fill="#9a6440"/>
+          </g>
+          <g class="headwrap"><g class="head">
+            <g class="ear ear-l"><g class="ear-tw"><circle cx="-42" cy="-186" r="19" fill="#a8714a"/><circle cx="-42" cy="-186" r="11" fill="#f5b5a5"/></g></g>
+            <g class="ear ear-r"><g class="ear-tw"><circle cx="42" cy="-186" r="19" fill="#a8714a"/><circle cx="42" cy="-186" r="11" fill="#f5b5a5"/></g></g>
+            <circle cx="0" cy="-140" r="56" fill="#a8714a"/>
+            <ellipse cx="-20" cy="-172" rx="18" ry="9" fill="#fff" opacity=".12"/>
+            <path d="M-6 -194 q 3 -13 11 -7 q -1 -10 9 -8" stroke="#a8714a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <g class="muzzle">
+            <ellipse cx="0" cy="-121" rx="21" ry="15" fill="#f3d6b3"/>
+            <g class="nose"><ellipse cx="0" cy="-129" rx="7.5" ry="5.2" fill="#4a2a1c"/>
+            <ellipse cx="-2" cy="-131" rx="2.4" ry="1.4" fill="#fff" opacity=".7"/></g>
+            <path class="mouth-calm q" d="M-7 -117 Q -3 -111 0 -117 Q 3 -111 7 -117" stroke="#4a2a1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path class="mouth-sad q" d="M-6 -112 Q 0 -118 6 -112" stroke="#4a2a1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <g class="mouth-happy q"><path d="M-8 -118 Q 0 -103 8 -118 Z" fill="#c94f64"/><ellipse cx="0" cy="-110" rx="3.5" ry="2.2" fill="#ff9aa8"/></g>
+            <g class="mouth-talk"><ellipse cx="0" cy="-113" rx="6" ry="5" fill="#c94f64"/><ellipse cx="0" cy="-110" rx="3.4" ry="2" fill="#ff9aa8"/></g>
+            </g>
+            <ellipse class="blush" cx="-36" cy="-123" rx="10" ry="6" fill="#ff9aa8"/>
+            <ellipse class="blush" cx="36" cy="-123" rx="10" ry="6" fill="#ff9aa8"/>
+            <g class="eyes-open q"><g class="blinker"><g class="look">
+              <circle cx="-22" cy="-143" r="7.5" fill="#2a1a10"/><circle cx="-19.4" cy="-146" r="2.7" fill="#fff"/><circle cx="-24.4" cy="-140" r="1.2" fill="#fff"/>
+              <circle cx="22" cy="-143" r="7.5" fill="#2a1a10"/><circle cx="24.6" cy="-146" r="2.7" fill="#fff"/><circle cx="19.6" cy="-140" r="1.2" fill="#fff"/>
+            </g></g></g>
+            <g class="brows q" stroke="#5a3522" stroke-width="3" stroke-linecap="round">
+              <path d="M-32 -156 L-15 -162"/><path d="M32 -156 L15 -162"/>
+            </g>
+            <g class="eyes-happy q" stroke="#2a1a10" stroke-width="3.4" fill="none" stroke-linecap="round">
+              <path d="M-30 -141 Q -22 -152 -14 -141"/><path d="M14 -141 Q 22 -152 30 -141"/>
+            </g>
+            <g class="tear q"><path class="tearp" d="M-25 -134 q -4 6 0 9 q 4 -3 0 -9z" fill="#9fd3ff"/></g>
+            <g class="sweat q"><path class="sweatp" d="M54 -176 q -7 10 0 14 q 7 -4 0 -14z" fill="#bfe3ff"/></g>
+          </g></g>
+          <g class="sparkles q" fill="#fff3b0">
+            <g transform="translate(-72 -182)"><path class="spk" style="--dl:0s" d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z"/></g>
+            <g transform="translate(70 -198)"><path class="spk" style="--dl:-.5s" d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z"/></g>
+            <g transform="translate(80 -128)"><path class="spk" style="--dl:-1.1s" d="M0 -6L1.5 -1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5 -1.5Z"/></g>
+          </g>
+        </g></g></g></g>
+      </g></g></g>
+
+      <g transform="translate(-110 0) scale(.7)"><g class="bush">
+        <ellipse cx="0" cy="-8" rx="128" ry="22" fill="#2f6e35"/>
+        <g fill="#3a7d3f">
+          <circle cx="-78" cy="-26" r="30"/><circle cx="78" cy="-26" r="30"/>
+          <circle cx="-44" cy="-48" r="44"/><circle cx="44" cy="-48" r="44"/><circle cx="0" cy="-62" r="52"/>
+        </g>
+        <g fill="#4c9a4d">
+          <circle cx="-50" cy="-54" r="32"/><circle cx="40" cy="-58" r="34"/><circle cx="-4" cy="-72" r="38"/>
+        </g>
+        <g fill="#6cb764" opacity=".8">
+          <circle cx="-58" cy="-66" r="15"/><circle cx="24" cy="-84" r="17"/><circle cx="-16" cy="-92" r="12"/><circle cx="66" cy="-50" r="12"/>
+        </g>
+        <g id="bushFlowers"></g>
+      </g></g>
+
+      <g id="plantUmb">
+        <path d="M107 -300 L 63 0" stroke="#5b3b2a" stroke-width="6" stroke-linecap="round"/>
+        <g id="plantCanopy" transform="translate(97 -10) scale(.9)">
+          <path d="M-102 -222 C -96 -296 120 -296 126 -222 Q 103 -238 80 -222 Q 57 -238 34 -222 Q 11 -238 -12 -222 Q -35 -238 -58 -222 Q -80 -238 -102 -222 Z" fill="#f07a9a"/>
+          <path d="M12 -275 C -10 -260 -14 -236 -12 -222 Q 1 -232 12 -226 Q 23 -232 34 -222 C 36 -236 32 -260 12 -275 Z" fill="#ffd1dc"/>
+          <path d="M12 -275 L12 -287" stroke="#5b3b2a" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- หนูน้อยหมวกแดง -->
+      <g transform="translate(121 0) scale(1.45)"><g id="girlRoot" class="gone">
+        <ellipse cx="0" cy="2" rx="34" ry="7" fill="#183a1c" opacity=".3"/>
+        <g class="ghop"><g class="gwig"><g id="girl" class="upset">
+          <path class="g-cape" d="M-14 -84 C -34 -70 -42 -40 -43 -19 Q 0 -11 43 -19 C 42 -40 34 -70 14 -84 Z" fill="#3f9a63"/>
+          <rect x="-11" y="-24" width="7" height="21" rx="3" fill="#fffaf2"/>
+          <rect x="4" y="-24" width="7" height="21" rx="3" fill="#fffaf2"/>
+          <ellipse cx="-8" cy="-3" rx="7.5" ry="4" fill="#3a2a2a"/>
+          <g class="g-shoe-r"><ellipse cx="8" cy="-3" rx="7.5" ry="4" fill="#3a2a2a"/></g>
+          <path d="M-12 -70 L12 -70 L26 -22 Q 0 -16 -26 -22 Z" fill="#2c6e4a"/>
+          <path d="M-8 -60 L8 -60 L14 -26 Q 0 -22 -14 -26 Z" fill="#fffaf2"/>
+          <path d="M-26 -24 q 4.3 6 8.7 0 q 4.3 6 8.6 0 q 4.3 6 8.7 0 q 4.3 6 8.7 0 q 4.3 6 8.6 0 q 4.3 6 8.7 0 L26 -26 L-26 -26 Z" fill="#fffaf2"/>
+          <path d="M-7 -36 Q 0 -33 7 -36" stroke="#f3c6d3" stroke-width="2" fill="none"/>
+          <path d="M-14 -84 C -26 -66 -32 -44 -36 -21 L -22 -23 C -20 -46 -16 -66 -8 -80 Z" fill="#d6334a" stroke="#56b07a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M14 -84 C 26 -66 32 -44 36 -21 L 22 -23 C 20 -46 16 -66 8 -80 Z" fill="#d6334a" stroke="#56b07a" stroke-width="2" stroke-linejoin="round"/>
+          <g class="g-basket gq">
+            <circle cx="-29" cy="-38" r="5" fill="#ffe3cf"/>
+            <path d="M18 -40 Q 30 -64 42 -40" stroke="#8b5a2b" stroke-width="3" fill="none"/>
+            <path d="M15 -40 L45 -40 L40 -22 L20 -22 Z" fill="#b07a45"/>
+            <path d="M18 -31 L42 -31" stroke="#8b5a2b" stroke-width="1.5"/>
+            <path d="M17 -41 L43 -41 L38 -47 L22 -47 Z" fill="#fffaf2"/>
+            <circle cx="26" cy="-44" r="1.5" fill="#d6334a"/><circle cx="33" cy="-44" r="1.5" fill="#d6334a"/>
+            <circle cx="22" cy="-46" r="5" fill="#ffe3cf"/>
+            <g transform="translate(40 -48) scale(.55)" id="basketFlower"></g>
+          </g>
+          <g class="g-crossed gq">
+            <path d="M-22 -58 Q 0 -48 22 -58 L 22 -48 Q 0 -38 -22 -48 Z" fill="#c22d43"/>
+            <circle cx="-15" cy="-50" r="5" fill="#ffe3cf"/><circle cx="15" cy="-53" r="5" fill="#ffe3cf"/>
+          </g>
+          <path d="M0 -72 L-10 -78 L-10 -66 Z M0 -72 L10 -78 L10 -66 Z" fill="#3f9a63"/>
+          <path d="M-2 -71 L-5 -62 M2 -71 L5 -62" stroke="#3f9a63" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="0" cy="-72" r="2.8" fill="#ffd166"/>
+          <g class="ghead">
+            <circle cx="0" cy="-104" r="41" fill="#c22d43"/>
+            <circle cx="0" cy="-102" r="36" fill="#3f9a63"/>
+            <circle cx="0" cy="-101" r="33" fill="#5a3526"/>
+            
+            
+            <circle cx="0" cy="-97" r="28" fill="#ffe3cf"/>
+            <path d="M-29 -103 Q -20 -128 0 -126 Q 20 -128 29 -103 Q 20 -112 12 -107 Q 4 -116 -4 -107 Q -14 -116 -29 -103 Z" fill="#5a3526"/>
+            <path d="M-41 -95 C -44 -140 44 -140 41 -95 C 35 -127 -35 -127 -41 -95 Z" fill="#d6334a" stroke="#56b07a" stroke-width="2.4" stroke-linejoin="round"/>
+            <g fill="#5a3526">
+              <path d="M-29 -100 C -40 -84 -39 -64 -30 -54 C -24 -50 -20 -56 -25 -59 C -31 -66 -30 -82 -22 -95 Z"/>
+              <path d="M29 -100 C 40 -84 39 -64 30 -54 C 24 -50 20 -56 25 -59 C 31 -66 30 -82 22 -95 Z"/>
+            </g>
+            <path d="M-33 -86 C -35 -76 -33 -68 -30 -63" stroke="#8a5a45" stroke-width="1.4" fill="none" opacity=".7"/>
+            <path d="M33 -86 C 35 -76 33 -68 30 -63" stroke="#8a5a45" stroke-width="1.4" fill="none" opacity=".7"/>
+            <g transform="translate(-27 -123) scale(.6)" id="hoodFlower"></g>
+            <ellipse cx="-14" cy="-131" rx="10" ry="4" fill="#fff" opacity=".18"/>
+            <g class="gface">
+              <ellipse class="g-blush" cx="-17" cy="-86" rx="5.5" ry="3.4" fill="#ff9aa8"/>
+              <ellipse class="g-blush" cx="17" cy="-86" rx="5.5" ry="3.4" fill="#ff9aa8"/>
+              <g class="g-eyes-open gq"><g class="g-blink"><g class="look glook">
+                <ellipse cx="-10" cy="-95" rx="4.4" ry="5.8" fill="#3b2418"/><ellipse cx="-10" cy="-92.5" rx="3" ry="2.4" fill="#7a4a32"/>
+                <circle cx="-8.4" cy="-97.6" r="1.8" fill="#fff"/><circle cx="-11.6" cy="-92.6" r=".9" fill="#fff"/>
+                <ellipse cx="10" cy="-95" rx="4.4" ry="5.8" fill="#3b2418"/><ellipse cx="10" cy="-92.5" rx="3" ry="2.4" fill="#7a4a32"/>
+                <circle cx="11.6" cy="-97.6" r="1.8" fill="#fff"/><circle cx="8.4" cy="-92.6" r=".9" fill="#fff"/>
+                <g stroke="#2a1a10" stroke-width="1.3" stroke-linecap="round" fill="none">
+                  <path d="M-14.2 -98.5 Q -10 -102.5 -5.8 -99"/><path d="M-14 -98.6 l-2.6 -1.6 M-13.4 -100.2 l-1.8 -2.2"/>
+                  <path d="M14.2 -98.5 Q 10 -102.5 5.8 -99"/><path d="M14 -98.6 l2.6 -1.6 M13.4 -100.2 l1.8 -2.2"/>
+                </g>
+              </g></g></g>
+              <g class="g-eyes-closed gq" stroke="#2a1a10" stroke-width="2" fill="none" stroke-linecap="round">
+                <path d="M-14 -95 Q -10 -92 -6 -95"/><path d="M6 -95 Q 10 -92 14 -95"/>
+              </g>
+              <g class="g-brows gq" stroke="#5a3526" stroke-width="2" stroke-linecap="round">
+                <path d="M-15 -104 L-6 -101"/><path d="M15 -104 L6 -101"/>
+              </g>
+              <g class="g-eyes-happy gq" stroke="#2a1a10" stroke-width="2.4" fill="none" stroke-linecap="round">
+                <path d="M-14 -93 Q -10 -101 -6 -93"/><path d="M6 -93 Q 10 -101 14 -93"/>
+              </g>
+              <ellipse class="gnose" cx="0" cy="-89" rx="1.8" ry="1.2" fill="#e8a08a"/>
+              <path class="g-neutral gq" d="M-3 -83 Q 0 -81 3 -83" stroke="#e0607a" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+              <path class="g-pout gq" d="M-3 -82 Q 0 -86 3 -82" stroke="#e0607a" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+              <path class="g-smile gq" d="M-5 -85 Q 0 -79 5 -85" stroke="#e0607a" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+              <path class="g-open gq" d="M-5 -86 Q 0 -77 5 -86 Z" fill="#c94f64"/>
+            </g>
+            <g class="g-huff gq" fill="#fff">
+              <circle class="huffp" cx="40" cy="-118" r="4" style="--dl:0s"/>
+              <circle class="huffp" cx="44" cy="-112" r="3" style="--dl:-1.2s"/>
+            </g>
+          </g>
+          <g class="g-pat gq">
+            <path d="M-24 -62 L-21 -71 L-45 -86 L-49 -77 Z" fill="#d6334a" stroke="#56b07a" stroke-width="1.5"/>
+            <circle cx="-49" cy="-83" r="5.5" fill="#ffe3cf"/>
+          </g>
+        </g></g></g>
+      </g></g>
+
+      <g id="bubble" class="off"><g class="bfloat"><g id="bpop" class="bpop">
+        <rect id="bubShadow" x="-24" y="-45" width="120" height="42" rx="21" fill="#3a2033" opacity=".18"/>
+        <path id="tailL" d="M-4 -8 L-16 10 L12 -8 Z" fill="#fffaf2"/>
+        <path id="tailR" d="M4 -8 L16 10 L-12 -8 Z" fill="#fffaf2" style="display:none"/>
+        <rect id="bubRect" x="-24" y="-48" width="120" height="42" rx="21" fill="#fffaf2"/>
+        <text id="bubText" x="36" y="-20" text-anchor="middle" font-family="Mali, sans-serif" font-size="19" font-weight="600" fill="#6a3348"></text>
+      </g></g></g>
+    </g></g>
+  </g>
+
+  <g id="layerFront"></g>
+  <g id="grass"></g>
+
+  <rect id="tint" x="0" y="0" width="1600" height="1000" style="fill:#1f2a55;opacity:.35" pointer-events="none"/>
+
+  <g id="rain" class="fade idle" style="opacity:0"></g>
+  <g id="petals" class="fade idle" style="opacity:0"></g>
+  <g id="fireflies" class="fade" style="opacity:0"></g>
+  <g id="hearts"></g>
+</svg>
+<div class="vignette"></div>
+
+<main id="story"><article id="card" aria-live="polite"></article></main>
+
+<nav id="nav" class="hidden">
+  <button class="nav-btn" id="prev" aria-label="ย้อนกลับ">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div id="dots"></div>
+  <button class="nav-btn" id="next">ต่อไป
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</nav>
+
+<button id="mute" class="hidden" aria-label="ปิด/เปิดเพลง">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/>
+    <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+    <path class="slash" d="M16 9.5l5 5M21 9.5l-5 5"/>
+  </svg>
+</button>
+<button id="peek" class="hidden" aria-label="แสดงข้อความอีกครั้ง">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4 7l8 6 8-6"/>
+  </svg>
+</button>
+
+<script>
+/* =========================================================================
+   แก้ชื่อ/ข้อความได้ตรงนี้  (หรือใส่ ?to=ชื่อ&from=ชื่อ ต่อท้าย URL)
+   ========================================================================= */
+const params = new URLSearchParams(location.search);
+const CONFIG = {
+  her: params.get('to')   || 'ป๋วย',
+  me:  params.get('from') || 'หมี',
+  // ที่ส่งข้อความของป๋วยเข้าเมล: สมัคร https://formspree.io (ฟรี) สร้างฟอร์ม แล้วเอา endpoint มาใส่
+  // เช่น 'https://formspree.io/f/abcdwxyz'   (ไม่ต้องใส่อีเมลตัวเองไว้ในหน้าเว็บ)
+  formEndpoint: 'https://formspree.io/f/xppradav',
+  // ถ้าไม่ใช้ formEndpoint จะเปิดแอปเมลของป๋วยให้ส่งหาอีเมลนี้แทน (ปล่อยว่างได้)
+  mailTo: '',
+};
+
+/* ฉาก: sky = intro | rain | dawn | golden | night
+   pos  = ตำแหน่งหมี: hide (หลบหลังพุ่มไม้ แอบโผล่มามอง), peek (โผล่หัวพ้นพุ่ม), out (ออกมายืนข้างพุ่ม)
+   bear = อารมณ์/ท่า: calm sad happy rain flower blush sorry pinky hope jump nervous
+   say  = คำในบอลลูนคำพูดของหมี
+   music = เครื่องดนตรีที่เล่นในฉากนั้น */
+const SCENES = [
+  { sky:'intro', bloom:.04, fx:{ff:.35}, pos:'peek', bear:'calm nervous', say:'{her}...', music:{},
+    kicker:'จดหมายถึง{her}', title:'ขอเวลาสักห้านาทีนะ',
+    body:['{me}มีเรื่องอยากเล่าให้ฟัง', 'เปิดเสียงไว้ด้วยนะ มีเพลงด้วย'],
+    actions:[{label:'เปิดอ่าน', icon:'note', kind:'primary pulse', go:'start'}] },
+
+  { sky:'rain', bloom:.03, fx:{rain:1}, pos:'peek', bear:'sad rain', say:'เดี๋ยวนะ', deliver:true, music:{rain:1},
+    kicker:'เรื่องวันนั้น', title:'{me}ทำให้{her}เสียใจ',
+    body:['{me}พูดและทำไปโดยไม่ได้คิดให้ดี', 'ไม่ได้หยุดถามตัวเองเลยว่า{her}จะรู้สึกยังไง'] },
+
+  { sky:'rain', bloom:.05, fx:{rain:.55}, pos:'peek', bear:'sad', say:'{me}ผิดเอง', umb:true, music:{bass:1, rain:.6},
+    kicker:'{me}ไม่ขอแก้ตัว', title:'{me}ผิดเอง',
+    body:['{me}เข้าใจแล้วว่าทำไม{her}ถึงรู้สึกแบบนั้น', 'ต่อให้มีเหตุผลแค่ไหน มันก็ไม่ทำให้สิ่งที่{me}ทำกลายเป็นเรื่องถูก', '{me}ขอโทษจริงๆ นะ'] },
+
+  { sky:'dawn', bloom:.16, fx:{petals:.15}, pos:'peek', bear:'calm', say:'{her}สำคัญที่สุด', music:{bass:1, drums:1},
+    kicker:'หลังจากวันนั้น', title:'{me}นอนคิดทั้งคืน',
+    body:['แล้ว{me}ก็รู้ชัดว่า สิ่งที่สำคัญที่สุดสำหรับ{me}คือ{her}',
+          'ไม่ใช่ใครอื่นเลย คนอื่นไม่ได้สำคัญอะไรอีกแล้ว {her}เท่านั้นที่สำคัญ'] },
+
+  { sky:'golden', bloom:.16, bloomTo:.78, fx:{petals:.35}, pos:'out', bear:'calm sorry', say:'จะทำให้ได้นะ',
+    music:{bass:1, drums:1, melody:1},
+    kicker:'ต่อจากนี้', title:'สิ่งที่{me}จะทำ',
+    list:['{me}จะคิดถึงความรู้สึกของ{her}ให้มากกว่านี้',
+          'อะไรที่{me}ทำแล้วไม่ถูก ทำให้{her}โกรธหรือเสียใจ บอก{me}ได้เลยนะ',
+          'เรื่องไหนที่{me}ไม่รู้ หรือรู้ไม่ถึงจริงๆ {me}จะได้ปรับปรุงต่อ'] },
+
+  { sky:'golden', bloom:.86, fx:{petals:.45}, pos:'out', bear:'calm pinky', say:'สัญญาเลย', music:{bass:1, drums:1, melody:1},
+    kicker:'เรื่องสัญญา', title:'{me}ขอสัญญา',
+    body:['{me}รู้ว่า{her}พูดเรื่องการสัญญาเสมอ',
+          'ทุกเรื่องที่{me}สัญญากับ{her} {me}เก็บไว้ในส่วนลึกของใจเสมอนะ',
+          'และ{me}สัญญาว่า เหตุการณ์แบบนี้จะไม่เกิดขึ้นอีกแล้ว'] },
+
+  { sky:'golden', bloom:1, fx:{petals:1}, pos:'out', bear:'calm flower blush', say:'ปลูกให้{her}', music:{bass:1, drums:1, melody:1},
+    kicker:'ทุ่งนี้', title:'{me}ปลูกไว้ให้{her}',
+    body:['ดอกไม้หนึ่งดอก คือเรื่องเล็กๆ หนึ่งเรื่องที่{me}ชอบในตัว{her}', 'นับยังไงก็ไม่หมดสักที'] },
+
+  { sky:'intro', bloom:1, fx:{petals:.4, ff:.45}, pos:'out', bear:'calm flower blush hope', say:'รักนะ', music:{bass:1, melody:1},
+    kicker:'จากใจ{me}', title:'{me}รัก{her}มากๆ จริงๆ',
+    body:['ยิ่งเจอเรื่องวันนี้ {me}ยิ่งเข้าใจมากขึ้น และมากขึ้นไปอีก',
+          '{me}ขอโทษจากใจจริงอีกครั้งนะ'] },
+
+  { sky:'night', bloom:1, fx:{ff:1, petals:.1}, pos:'out', bear:'calm flower hope', say:'นะๆ', music:{bass:1, melody:1},
+    kicker:'คำถามสุดท้าย', title:'{her}ยกโทษให้{me}ได้ไหม',
+    body:['ไม่ต้องรีบตอบก็ได้นะ {me}รอได้'],
+    actions:[{label:'ให้อภัย', icon:'heart', kind:'primary', go:9, choice:'yes'},
+             {label:'ยังไม่ให้อภัย', icon:'moon', kind:'ghost', go:10, choice:'no', plead:true}] },
+
+  { sky:'golden', bloom:1, fx:{petals:1, hearts:1}, pos:'hug', bear:'happy blush hug', say:'ขอบคุณนะ',
+    music:{bass:1, drums:1, melody:1},
+    kicker:'ขอบคุณนะ', title:'ขอบคุณที่ยังให้โอกาส{me}',
+    body:['ครั้งนี้{me}จะดูแลใจ{her}ให้ดีกว่าเดิม', 'รัก{her}นะ'], sign:'จาก {me}',
+    actions:[{label:'อยากให้{me}ปรับอะไรไหม', icon:'send', kind:'soft', go:11},
+             {label:'ดูทุ่งดอกไม้', icon:'eye', kind:'ghost', go:'hide'}] },
+
+  { sky:'night', bloom:1, fx:{ff:.85}, pos:'peek', bear:'calm', say:'รอนะ', music:{melody:1},
+    kicker:'ได้เลย', title:'{me}รอนะ',
+    body:['ใช้เวลาเท่าที่{her}ต้องการเลย', 'ทุ่งนี้จะยังอยู่ตรงนี้ {me}ก็เหมือนกัน'],
+    actions:[{label:'บอก{me}ว่าอยากให้ปรับอะไร', icon:'send', kind:'soft', go:11},
+             {label:'กลับไปที่คำถาม', icon:'back', kind:'ghost', go:8}] },
+
+  { sky:'golden', alt:{sky:'night', fx:{ff:1}}, bloom:1, fx:{petals:.45}, pos:'out', bear:'calm blush hope',
+    say:'บอก{me}ได้เลย', music:{bass:1, melody:1},
+    kicker:'อีกนิดนึงนะ', title:'อยากให้{me}ปรับอะไรอีกไหม',
+    body:['บอก{me}ได้ทุกเรื่องเลย {me}จะอ่านทุกคำ'], form:true },
+
+  { sky:'golden', alt:{sky:'night', fx:{ff:1}}, bloom:1, fx:{petals:1}, pos:'out', bear:'happy blush', say:'รับทราบ!',
+    music:{bass:1, drums:1, melody:1},
+    kicker:'ได้รับแล้ว', title:'ขอบคุณที่บอก{me}นะ',
+    body:['{me}จะค่อยๆ ปรับให้ดีขึ้นทุกวัน', 'รัก{her}นะ'], sign:'จาก {me}',
+    actions:[{label:'ดูทุ่งดอกไม้', icon:'eye', kind:'soft', go:'hide'},
+             {label:'อ่านอีกครั้ง', icon:'again', kind:'ghost', go:0}] },
+];
+const GIRL = [['gone', 'listen'], ['there', 'upset'], ['there', 'upset'], ['there', 'glance'], ['there', 'listen'], ['there', 'listen'], ['there', 'soft'], ['there', 'soft'], ['there', 'shy'], ['close', 'hug'], ['there', 'think'], ['there', 'soft'], ['there', 'soft']];
+SCENES.forEach((s, i) => { s.gpos = GIRL[i][0]; s.girl = GIRL[i][1]; });
+const STORY_LEN = 9; // ฉาก 0-8 คือเรื่องหลัก (8 = คำถาม), 9 = ยกโทษ, 10 = ขอเวลา
+
+/* ------------------------------------------------------------------ utils */
+const NS = 'http://www.w3.org/2000/svg';
+let seed = 20261204;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const R = (a, b) => a + rnd() * (b - a);
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+const f1 = n => n.toFixed(1);
+const $ = id => document.getElementById(id);
+const fill = s => s.replaceAll('{her}', CONFIG.her).replaceAll('{me}', CONFIG.me);
+document.title = fill('ถึง{her} จาก{me}');
+
+/* ------------------------------------------------------------------- sky */
+const SKY = {
+  intro:  ['#1f2a55', '#6b5b95', '#e9a39b'],
+  rain:   ['#3c4555', '#68737f', '#a2aab3'],
+  dawn:   ['#7ea6d8', '#f1b9b1', '#fde4c6'],
+  golden: ['#ff9f7f', '#ffc78c', '#fff1c4'],
+  night:  ['#070b1f', '#1b2250', '#4b3f78'],
+};
+const SUN_Y  = { intro:250, rain:420, dawn:70, golden:0, night:440 };
+const TINT   = { intro:['#1f2a55',.32], rain:['#2b3442',.36], dawn:['#ffffff',0], golden:['#ff8a3d',.06], night:['#070b1f',.52] };
+const STARS  = { intro:.5, rain:0, dawn:0, golden:0, night:1 };
+const LCLOUD = { intro:.3, rain:0, dawn:.9, golden:.75, night:.12 };
+
+const skyRects = {};
+(() => {
+  const defs = document.querySelector('#world defs'), skies = $('skies');
+  for (const [k, c] of Object.entries(SKY)) {
+    defs.insertAdjacentHTML('beforeend',
+      `<linearGradient id="sky-${k}" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset=".72" stop-color="${c[2]}"/>
+       </linearGradient>`);
+    skies.insertAdjacentHTML('beforeend',
+      `<rect class="sky" x="0" y="0" width="1600" height="1000" fill="url(#sky-${k})" style="opacity:${k==='intro'?1:0}"/>`);
+    skyRects[k] = skies.lastElementChild;
+  }
+  // stars
+  let s = '';
+  for (let i = 0; i < 120; i++)
+    s += `<circle class="star" cx="${f1(R(0,1600))}" cy="${f1(R(0,480))}" r="${f1(R(.6,1.9))}" fill="#fff"
+            style="--d:${f1(R(1.5,4))}s;--dl:-${f1(R(0,4))}s"/>`;
+  $('stars').innerHTML = s; $('stars').style.opacity = .5;
+
+  // clouds
+  const cloud = (x, y, sc, col, d) => {
+    let blobs = '';
+    [[0,0,60],[55,-18,48],[105,2,52],[-50,8,40],[150,12,34]].forEach(([bx,by,r]) =>
+      blobs += `<circle cx="${bx}" cy="${by}" r="${r}"/>`);
+    return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="cloud" fill="${col}" style="--d:${d}s">
+              ${blobs}<rect x="-90" y="0" width="280" height="50" rx="25"/></g></g>`;
+  };
+  $('lightClouds').innerHTML =
+    cloud(200,150,.8,'rgba(255,255,255,.85)',38) + cloud(1250,110,.65,'rgba(255,255,255,.8)',46) +
+    cloud(720,230,.5,'rgba(255,255,255,.7)',52);
+  $('lightClouds').style.opacity = .3;
+  let dc = '';
+  for (let i = 0; i < 9; i++)
+    dc += cloud(-100 + i*210, R(40,170), R(1.1,1.6), i%2 ? '#5d6878' : '#4b5564', R(30,50));
+  $('darkClouds').innerHTML = dc;
+})();
+
+/* --------------------------------------------------------------- flowers */
+const HEADS = {
+  daisy: c => { let s=''; for (let i=0;i<12;i++) s+=`<ellipse cy="-9" rx="3.4" ry="9" fill="${c}" transform="rotate(${i*30})"/>`;
+                return s+'<circle r="5" fill="#f5b83d"/><circle r="2.4" fill="#e0961c" opacity=".6"/>'; },
+  cosmos: c => { let s=''; for (let i=0;i<8;i++) s+=`<path d="M0 0C-8-5-9-17-4.5-20L0-17L4.5-20C9-17 8-5 0 0Z" fill="${c}" transform="rotate(${i*45})"/>`;
+                return s+'<circle r="3.6" fill="#f7c948"/>'; },
+  poppy: c => { let s=''; for (let i=0;i<5;i++) s+=`<circle cy="-7" r="8.5" fill="${c}" transform="rotate(${i*72})"/>`;
+                return s+'<circle r="4" fill="#2b2233"/>'; },
+  tulip: c => `<path d="M-9 0C-11-12-9-20-6-22L-2.5-15L0-23L2.5-15L6-22C9-20 11-12 9 0Q0 4-9 0Z" fill="${c}"/>
+               <path d="M0-20V1" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>`,
+  lavender: c => { let s=''; for (let k=0;k<8;k++) s+=`<ellipse cx="${k%2?1.8:-1.8}" cy="${-k*3.6}" rx="${2.8-k*.12}" ry="3.4" fill="${c}" opacity="${1-k*.04}"/>`; return s; },
+  forget: c => { let s=''; for (let i=0;i<5;i++) s+=`<circle cy="-3.8" r="3.3" fill="${c}" transform="rotate(${i*72})"/>`;
+                return s+'<circle r="1.7" fill="#fff2a8"/>'; },
+};
+const TYPES = [
+  ['daisy',   ['#ffffff','#fff4ee'], 3],
+  ['cosmos',  ['#f7a1c4','#f48fb1','#fbc4d6','#e86aa0','#ffffff'], 4],
+  ['poppy',   ['#e8504f','#f4845f','#ff6f61'], 2],
+  ['tulip',   ['#ff7aa2','#ffb703','#fb8500','#ff5d8f','#f9c6d3'], 2],
+  ['lavender',['#9b7fd1','#b39ddb'], 2],
+  ['forget',  ['#7fb3e6','#a3c9f1'], 2],
+];
+const TYPE_POOL = TYPES.flatMap(t => Array(t[2]).fill(t));
+
+const flowers = [];
+function buildLayer(id, n, y0, y1, s0, s1, sway, avoid) {
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    let x; do x = R(-20,1620); while (avoid && x > avoid[0] && x < avoid[1]);
+    items.push({ x, y:R(y0,y1), s:R(s0,s1) });
+  }
+  items.sort((a, b) => a.y - b.y);
+  let html = '';
+  for (const it of items) {
+    const [type, cols] = pick(TYPE_POOL), c = pick(cols);
+    const h = R(55, 95), bend = R(-12, 12), sg = rnd() < .5 ? 1 : -1;
+    html += `<g transform="translate(${f1(it.x)} ${f1(it.y)}) scale(${it.s.toFixed(2)})">
+      <g class="fl" style="--dl:${R(0,1.8).toFixed(2)}s">
+      <g class="${sway?'sw':''}" style="--sd:${f1(R(2.8,4.6))}s;--sdl:-${f1(R(0,4))}s">
+        <path class="stem" pathLength="1" d="M0 0Q${f1(bend*.3)} ${f1(-h*.55)} ${f1(bend)} ${f1(-h)}" fill="none" stroke="#3d7a3a" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="leaf" d="M${f1(bend*.15)} ${f1(-h*.35)}q${12*sg} -12 ${24*sg} -4q${-12*sg} 10 ${-24*sg} 4z" fill="#4f9147"/>
+        <g transform="translate(${f1(bend)} ${f1(-h)})"><g class="bloom">${HEADS[type](c)}</g></g>
+      </g></g></g>`;
+    // ดอกกลางจอบานก่อน แล้วค่อยลามออกด้านข้าง
+    it.key = rnd() * .55 + Math.abs(it.x - 800) / 800 * .45;
+  }
+  $(id).innerHTML = html;
+  $(id).querySelectorAll('.fl').forEach((el, i) => flowers.push({ el, key:items[i].key }));
+}
+buildLayer('layerBack', 72, 615, 700, .32, .48, false);
+buildLayer('layerMid', 46, 700, 795, .6, .85, true);
+buildLayer('layerFront', 26, 820, 995, 1.05, 1.45, true, [540, 1010]);
+[...flowers].sort((a, b) => a.key - b.key).forEach((f, i) => f.rank = i);
+$('heldHead').innerHTML = HEADS.cosmos('#ff8fb6');
+$('basketFlower').innerHTML = HEADS.daisy('#fff');
+$('hoodFlower').innerHTML = HEADS.cosmos('#ffd1dc');
+$('bushFlowers').innerHTML = [[-62,-48,'#fff'],[28,-98,'#ffc2d4'],[72,-40,'#fff'],[-24,-80,'#ffc2d4'],[8,-36,'#fff4c2'],[-92,-22,'#ffc2d4']]
+  .map(([x, y, c]) => `<g transform="translate(${x} ${y}) scale(.7)">${HEADS.forget(c)}</g>`).join('');
+
+/* หมี: บอลลูนคำพูด และพยักหน้า */
+function say(t) {
+  const b = $('bubble'), txt = $('bubText'), pop = $('bpop');
+  if (!t) { b.classList.add('off'); return; }
+  txt.textContent = fill(t);
+  const w = Math.max(64, txt.getComputedTextLength() + 34);
+  const right = /\b(out|hug|deliver)\b/.test($('bearRoot').getAttribute('class') || '');
+  const x0 = right ? 24 - w : -24;
+  for (const r of [$('bubRect'), $('bubShadow')]) { r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', x0.toFixed(1)); }
+  txt.setAttribute('x', (x0 + w / 2).toFixed(1));
+  $('tailL').style.display = right ? 'none' : '';
+  $('tailR').style.display = right ? '' : 'none';
+  pop.style.transformOrigin = right ? '100% 100%' : '0% 100%';
+  b.classList.remove('off');
+  pop.classList.remove('pop'); void pop.getBoundingClientRect(); pop.classList.add('pop');
+  const bear = $('bear');
+  bear.classList.add('talk');
+  clearTimeout(say.t);
+  say.t = setTimeout(() => bear.classList.remove('talk'), 500 + txt.textContent.length * 110);
+}
+function nod() {
+  for (const b of [$('bear'), $('girl')]) {
+    b.classList.remove('nod'); void b.getBoundingClientRect(); b.classList.add('nod');
+  }
+}
+if (document.fonts) document.fonts.ready.then(() => { if (current >= 0) say(SCENES[current].say); });
+
+function setBloom(frac) {
+  const k = Math.round(frac * flowers.length);
+  for (const f of flowers) f.el.classList.toggle('on', f.rank < k);
+}
+
+/* grass */
+(() => {
+  const greens = ['#3f8a42','#4b9a4c','#356f38','#5aa858'];
+  let html = '';
+  for (let g = 0; g < 4; g++) {
+    let blades = '';
+    for (let i = 0; i < 48; i++) {
+      const x = R(-20,1620), y = R(900,1005), h = R(22,62);
+      blades += `<path d="M${f1(x)} ${f1(y)}q${f1(R(-4,4))} ${f1(-h/2)} ${f1(R(-12,12))} ${f1(-h)}" stroke="${pick(greens)}" stroke-width="${f1(R(2,3.4))}" fill="none" stroke-linecap="round"/>`;
+    }
+    html += `<g class="gsw" style="--sd:${f1(R(3,5))}s">${blades}</g>`;
+  }
+  $('grass').innerHTML = html;
+})();
+
+/* ------------------------------------------------------------- particles */
+(() => {
+  let r = '';
+  for (let i = 0; i < 120; i++) {
+    const x = R(-100, 1900);
+    r += `<line class="drop" x1="${f1(x)}" y1="-70" x2="${f1(x-13)}" y2="-26" stroke="rgba(214,228,246,.55)" stroke-width="1.6" stroke-linecap="round"
+            style="--d:${R(.55,.95).toFixed(2)}s;--dl:-${R(0,1).toFixed(2)}s"/>`;
+  }
+  $('rain').innerHTML = r;
+
+  const pinks = ['#ffc2d4','#ffd6e0','#f7a1c4','#ffffff','#ffb3c6'];
+  let p = '';
+  for (let i = 0; i < 38; i++)
+    p += `<g class="pt" style="--x:${f1(R(-300,1500))}px;--dx:${f1(R(250,520))}px;--d:${f1(R(9,17))}s;--dl:-${f1(R(0,17))}s">
+            <ellipse class="pf" rx="${f1(R(4,7))}" ry="${f1(R(2.4,4))}" fill="${pick(pinks)}" opacity=".9" style="--f:${R(.7,1.6).toFixed(2)}s"/></g>`;
+  $('petals').innerHTML = p;
+
+  let ff = '';
+  const px = () => f1(R(-45,45)) + 'px';
+  for (let i = 0; i < 42; i++)
+    ff += `<g transform="translate(${f1(R(0,1600))} ${f1(R(420,860))})">
+             <g class="ff" style="--d:${f1(R(6,12))}s;--b:${f1(R(1.2,2.8))}s;--dl:-${f1(R(0,6))}s;--ax:${px()};--ay:${px()};--bx:${px()};--by:${px()};--cx:${px()};--cy:${px()}">
+               <circle r="${f1(R(7,12))}" fill="url(#ffGlow)"/><circle r="1.7" fill="#fffbe0"/></g></g>`;
+  $('fireflies').innerHTML = ff;
+})();
+
+const HEART = 'M0 10C-14 0-14-12-6-12C-2-12 0-9 0-7C0-9 2-12 6-12C14-12 14 0 0 10Z';
+function spawnHeart() {
+  const x = Math.random() < .55 ? 560 + Math.random()*480 : Math.random()*1600;
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('transform', `translate(${x.toFixed(1)} ${(880 + Math.random()*80).toFixed(1)})`);
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', HEART);
+  p.setAttribute('fill', ['#ff6b8b','#ff8fab','#ffc2d1','#ff4d6d','#ffd6e0'][Math.floor(Math.random()*5)]);
+  p.setAttribute('class', 'ht');
+  p.style.setProperty('--dx', (Math.random()*240 - 120).toFixed(0) + 'px');
+  p.style.setProperty('--d', (5 + Math.random()*4).toFixed(1) + 's');
+  p.style.setProperty('--s', (.8 + Math.random()*1.1).toFixed(2));
+  p.style.setProperty('--r', (Math.random()*50 - 25).toFixed(0) + 'deg');
+  p.addEventListener('animationend', () => g.remove());
+  g.appendChild(p); $('hearts').appendChild(g);
+}
+let heartTimer = null;
+function setHearts(on) {
+  clearInterval(heartTimer); heartTimer = null;
+  if (!on) return;
+  for (let i = 0; i < 36; i++) setTimeout(spawnHeart, i * 70);
+  heartTimer = setInterval(spawnHeart, 650);
+}
+
+const idleTimers = new Map();
+function setLayer(el, v) {
+  el.style.opacity = v;
+  clearTimeout(idleTimers.get(el));
+  if (v > 0) el.classList.remove('idle');
+  else idleTimers.set(el, setTimeout(() => el.classList.add('idle'), 2600));
+}
+
+/* ----------------------------------------------------------------- music
+   แจ๊สชิลๆ สังเคราะห์สดด้วย Web Audio: Rhodes (FM), walking bass,
+   แปรงกลอง, ทำนองเพนทาโทนิก, เสียงแผ่นเสียง และเสียงฝน            */
+const Music = (() => {
+  let ctx, master, epOut, melOut, revIn, bassOut, drumOut, rainGain, noiseBuf, timer;
+  let nextBeat = 0, beat = 0, muted = false, mel = 3;
+  const layers = { bass:0, drums:0, melody:0, rain:0 };
+  const BPM = 64, SPB = 60 / BPM;
+  const PROG = [
+    { r:38, q:'m', v:[53,57,60,64] }, // Dm9
+    { r:43, q:'7', v:[53,59,64,69] }, // G13
+    { r:36, q:'M', v:[52,55,59,62] }, // Cmaj9
+    { r:45, q:'m', v:[55,60,64,71] }, // Am9
+    { r:41, q:'M', v:[57,60,64,67] }, // Fmaj9
+    { r:40, q:'m', v:[55,59,62,66] }, // Em9
+    { r:38, q:'m', v:[53,57,60,64] }, // Dm9
+    { r:43, q:'7', v:[53,59,64,68] }, // G7b9
+  ];
+  const SCALE = [62,64,67,69,71,74,76,79];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function noise(sec) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function impulse(sec, decay) {
+    const len = ctx.sampleRate * sec, b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+    return b;
+  }
+  function panner(rate, depth) {
+    if (!ctx.createStereoPanner) return ctx.createGain();
+    const p = ctx.createStereoPanner(), lfo = ctx.createOscillator(), g = ctx.createGain();
+    lfo.frequency.value = rate; g.gain.value = depth; lfo.connect(g).connect(p.pan); lfo.start();
+    return p;
+  }
+
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 5200;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    master.connect(warm).connect(comp).connect(ctx.destination);
+
+    const conv = ctx.createConvolver(); conv.buffer = impulse(3, 2.4);
+    revIn = ctx.createGain(); revIn.gain.value = .45; revIn.connect(conv).connect(master);
+
+    epOut = ctx.createGain(); epOut.gain.value = .6;
+    const epLp = ctx.createBiquadFilter(); epLp.type = 'lowpass'; epLp.frequency.value = 1500;
+    const p1 = panner(.13, .35); epOut.connect(epLp).connect(p1); p1.connect(master); p1.connect(revIn);
+
+    melOut = ctx.createGain(); melOut.gain.value = .55;
+    const p2 = panner(.09, .5), melRev = ctx.createGain(); melRev.gain.value = 1.4;
+    const melLp = ctx.createBiquadFilter(); melLp.type = 'lowpass'; melLp.frequency.value = 1300;
+    melOut.connect(melLp).connect(p2); p2.connect(master); p2.connect(melRev).connect(revIn);
+
+    padOut = ctx.createGain(); padOut.gain.value = 1;
+    const padLp = ctx.createBiquadFilter(); padLp.type = 'lowpass'; padLp.frequency.value = 750;
+    padOut.connect(padLp); padLp.connect(master); padLp.connect(revIn);
+    bassOut = ctx.createGain(); bassOut.gain.value = .75; bassOut.connect(master);
+    drumOut = ctx.createGain(); drumOut.gain.value = .3; drumOut.connect(master);
+
+    noiseBuf = noise(2);
+
+    // เสียงแผ่นเสียงแตกๆ
+    const cb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), cd = cb.getChannelData(0);
+    for (let i = 0; i < cd.length; i++)
+      cd[i] = Math.random() < .0006 ? (Math.random() * 2 - 1) * .6 : (Math.random() * 2 - 1) * .004;
+    const cs = ctx.createBufferSource(); cs.buffer = cb; cs.loop = true;
+    const chp = ctx.createBiquadFilter(); chp.type = 'highpass'; chp.frequency.value = 900;
+    const cg = ctx.createGain(); cg.gain.value = .28;
+    cs.connect(chp).connect(cg).connect(master); cs.start();
+
+    // เสียงฝน
+    const rs = ctx.createBufferSource(); rs.buffer = noise(4); rs.loop = true;
+    const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 1700;
+    const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = 350;
+    rainGain = ctx.createGain(); rainGain.gain.value = 0;
+    rs.connect(rlp).connect(rhp).connect(rainGain).connect(master); rs.start();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx.suspend(); else ctx.resume();
+    });
+  }
+
+  // Rhodes นุ่มๆ: FM เบามาก + เสียงฐานสามเหลี่ยม ไม่มีเสียงกระดิ่ง
+  function ep(t, m, vel, dur, out) {
+    const f = mtof(m), end = t + dur + 2.4;
+    const car = ctx.createOscillator(); car.frequency.value = f;
+    const mod = ctx.createOscillator(); mod.frequency.value = f;
+    const mg = ctx.createGain();
+    mg.gain.setValueAtTime(f * .5, t); mg.gain.exponentialRampToValueAtTime(f * .04, t + .45);
+    mod.connect(mg).connect(car.frequency);
+    const body = ctx.createOscillator(); body.type = 'triangle'; body.frequency.value = f;
+    const bg = ctx.createGain(); bg.gain.value = .35;
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0, t);
+    amp.gain.linearRampToValueAtTime(vel, t + .03);
+    amp.gain.exponentialRampToValueAtTime(vel * .35, t + Math.min(1.6, dur));
+    amp.gain.setTargetAtTime(.0001, t + dur, .45);
+    car.connect(amp); body.connect(bg).connect(amp); amp.connect(out);
+    for (const o of [car, mod, body]) { o.start(t); o.stop(end); }
+  }
+  // pad อุ่นๆ รองพื้น
+  let padOut;
+  function pad(t, notes, dur) {
+    for (const m of notes) for (const det of [-7, 7]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.014, t + 1.4);
+      g.gain.setTargetAtTime(.0001, t + dur, .7);
+      o.connect(g).connect(padOut); o.start(t); o.stop(t + dur + 4);
+    }
+  }
+  function bass(t, m, dur) {
+    const f = mtof(m);
+    const o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
+    const o2 = ctx.createOscillator(); o2.frequency.value = f;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650;
+    const a = ctx.createGain();
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.5, t + .015);
+    a.gain.exponentialRampToValueAtTime(.22, t + dur * .8); a.gain.setTargetAtTime(.0001, t + dur, .05);
+    o1.connect(lp); o2.connect(lp); lp.connect(a).connect(bassOut);
+    for (const o of [o1, o2]) { o.start(t); o.stop(t + dur + .4); }
+  }
+  function hit(t, type, freq, q, vel, len) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+    const a = ctx.createGain();
+    a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vel, t + (type === 'bandpass' ? .025 : .003));
+    a.gain.exponentialRampToValueAtTime(.0001, t + len);
+    s.connect(fl).connect(a).connect(drumOut);
+    s.start(t, Math.random() * 1.5); s.stop(t + len + .05);
+  }
+  function kick(t, vel) {
+    const o = ctx.createOscillator(), a = ctx.createGain();
+    o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
+    a.gain.setValueAtTime(vel, t); a.gain.exponentialRampToValueAtTime(.0001, t + .38);
+    o.connect(a).connect(drumOut); o.start(t); o.stop(t + .4);
+  }
+
+  function scheduleBeat(b, t) {
+    const bar = Math.floor(b / 4) % PROG.length, bi = b % 4;
+    const ch = PROG[bar], nx = PROG[(bar + 1) % PROG.length];
+    const off = t + SPB * .66; // swing
+
+    if (bi === 0) {
+      ch.v.forEach((m, i) => ep(t + i * .03 + Math.random() * .015, m, .065, SPB * 3.4, epOut));
+      pad(t, ch.v, SPB * 3.8);
+    } else if (bi === 2 && Math.random() < .2) ch.v.slice(1).forEach((m, i) => ep(off + i * .03, m, .03, SPB * 1.2, epOut));
+
+    if (layers.bass) {
+      const third = ch.q === 'm' ? 3 : 4;
+      const walk = [ch.r, ch.r + (Math.random() < .5 ? 7 : third), ch.r + (Math.random() < .5 ? 12 : 7),
+                    nx.r + (Math.random() < .5 ? 1 : -1)];
+      bass(t, walk[bi], SPB * .92);
+    }
+    if (layers.drums) {
+      hit(t, 'bandpass', 3000, .5, .035, .32);
+      if (bi % 2) hit(t, 'bandpass', 1700, .6, .08, .34);
+      if (bi === 0) kick(t, .4);
+      if (bi === 2 && Math.random() < .35) kick(off, .28);
+    }
+    if (layers.melody) for (const tt of [t, off]) {
+      if (Math.random() < .12) {
+        mel = Math.max(0, Math.min(SCALE.length - 1, mel + Math.floor(Math.random() * 5) - 2));
+        ep(tt, SCALE[mel], .045, SPB * 2.2, melOut);
+      }
+    }
+  }
+  function tick() {
+    while (nextBeat < ctx.currentTime + .2) { scheduleBeat(beat, nextBeat); nextBeat += SPB; beat++; }
+  }
+
+  // iOS ปิดเสียง Web Audio เมื่อเปิดสวิตช์เงียบ: ตั้ง audio session เป็น playback และเล่นเสียงเงียบผ่าน <audio> ไปด้วย
+  let unlocked = false;
+  function unlockIOS() {
+    if (unlocked) return; unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+    try {
+      const n = 8000, buf = new Uint8Array(44 + n), v = new DataView(buf.buffer);
+      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+      v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      buf.fill(128, 44);
+      const a = new Audio(URL.createObjectURL(new Blob([buf], { type:'audio/wav' })));
+      a.loop = true; a.setAttribute('playsinline', ''); a.play().catch(() => {});
+    } catch (_) {}
+  }
+  return {
+    start() {
+      try {
+        if (!ctx) init();
+        ctx.resume();
+        unlockIOS();
+        if (timer) return;
+        nextBeat = ctx.currentTime + .15; timer = setInterval(tick, 30);
+        master.gain.setTargetAtTime(muted ? 0 : .9, ctx.currentTime, 1.4);
+        this.setMood(layers);
+      } catch (e) { console.warn('audio unavailable', e); }
+    },
+    setMood(m) {
+      for (const k of Object.keys(layers)) layers[k] = m[k] || 0;
+      if (ctx) rainGain.gain.setTargetAtTime(layers.rain * .2, ctx.currentTime, 1.2);
+    },
+    toggleMute() {
+      muted = !muted;
+      if (ctx) master.gain.setTargetAtTime(muted ? 0 : .9, ctx.currentTime, .3);
+      return muted;
+    },
+  };
+})();
+
+/* ---------------------------------------------------------------- story */
+const ICONS = {
+  note:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4"/><ellipse cx="16.5" cy="15" rx="3" ry="2.4"/></svg>',
+  heart: `<svg viewBox="-14 -14 28 26" fill="currentColor"><path d="${HEART}"/></svg>`,
+  moon:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  eye:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+  send:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l4.5-4.5"/></svg>',
+  back:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+};
+const bullet = c => `<svg viewBox="-12 -12 24 24" width="22" height="22">${HEADS.cosmos(c)}</svg>`;
+const BULLET_COLORS = ['#ffb3c6', '#ffd166', '#cdb4db', '#a0d2eb'];
+
+const card = $('card'), nav = $('nav'), dots = $('dots');
+let current = -1, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+for (let i = 0; i < STORY_LEN; i++) dots.appendChild(document.createElement('span'));
+
+function updateDry() {
+  const svg = $('world'), path = $('dryPath');
+  if (!$('plantUmb').classList.contains('on')) { path.setAttribute('d', ''); return; }
+  const inv = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
+  const toSvg = (x, y) => { pt.x = x; pt.y = y; const q = pt.matrixTransform(inv); return [q.x, q.y]; };
+  const c = $('plantCanopy').getBoundingClientRect(), g = $('girlRoot').getBoundingClientRect();
+  const [x1, y1] = toSvg(c.left + 6, c.top + c.height * .55);
+  const [x2] = toSvg(c.right - 6, c.top);
+  const [, yb] = toSvg(0, g.bottom + 30);
+  const drift = (yb - y1) * .3; // ฝนเฉียงไปทางซ้าย
+  path.setAttribute('d', `M${x1} ${y1} L${x2} ${y1} L${x2 - drift} ${yb} L${x1 - drift} ${yb} Z`);
+}
+function setUmb(on) {
+  $('plantUmb').classList.toggle('on', on);
+  if (on) { $('rain').setAttribute('mask', 'url(#dry)'); later(updateDry, 800); }
+  else { $('rain').removeAttribute('mask'); $('dryPath').setAttribute('d', ''); }
+}
+addEventListener('resize', () => updateDry());
+
+let bowTimer = null;
+function applyEnv(s) {
+  setUmb(!!s.umb);
+  if (s.deliver) {
+    later(() => { $('bearRoot').setAttribute('class', 'deliver'); $('bear').setAttribute('class', 'sad rain run'); say('{her}ห้ามเปียกนะ'); }, 1600);
+    later(() => { $('bear').setAttribute('class', 'sad run'); setUmb(true); }, 3100);
+    later(() => { $('bearRoot').setAttribute('class', 'hide'); }, 3900);
+    later(() => { $('bear').setAttribute('class', 'sad'); say('ฮือ...'); }, 5500);
+  }
+  clearInterval(bowTimer); bowTimer = null;
+  $('bearRoot').classList.remove('bow');
+  if (s.pos === 'hug') {
+    let bowing = false;
+    bowTimer = setInterval(() => {
+      bowing = !bowing;
+      $('bearRoot').classList.toggle('bow', bowing);
+      $('girl').setAttribute('class', bowing ? 'soft' : 'hug');
+      say(bowing ? 'กราบขอโทษ' : 'รัก{her}นะ');
+    }, 3800);
+  }
+  if (s.alt && choice === 'no') s = { ...s, ...s.alt };
+  for (const [k, r] of Object.entries(skyRects)) r.style.opacity = k === s.sky ? 1 : 0;
+  $('sun').style.transform = `translateY(${SUN_Y[s.sky]}px)`;
+  $('tint').style.fill = TINT[s.sky][0]; $('tint').style.opacity = TINT[s.sky][1];
+  setLayer($('stars'), STARS[s.sky]);
+  setLayer($('moon'), s.sky === 'night' ? 1 : 0);
+  setLayer($('lightClouds'), LCLOUD[s.sky]);
+  setLayer($('darkClouds'), s.fx.rain ? 1 : 0);
+  setLayer($('rain'), s.fx.rain || 0);
+  setLayer($('petals'), s.fx.petals || 0);
+  setLayer($('fireflies'), s.fx.ff || 0);
+  setHearts(!!s.fx.hearts);
+  $('bearRoot').setAttribute('class', s.pos);
+  $('girlRoot').setAttribute('class', s.gpos);
+  $('girl').setAttribute('class', s.girl);
+  $('bear').setAttribute('class', s.bear);
+  later(() => say(s.say), 900);
+  setBloom(s.bloom);
+  Music.setMood(s.music);
+}
+
+function line(tag, cls, text) {
+  const e = document.createElement(tag); e.className = cls + ' ln'; e.textContent = fill(text); return e;
+}
+
+function build(s) {
+  card.replaceChildren();
+  const seq = [];
+  if (s.kicker) seq.push(line('p', 'kicker', s.kicker));
+  seq.push(line('h1', 'title', s.title));
+  (s.body || []).forEach(b => seq.push(line('p', 'body', b)));
+  seq.forEach(e => card.appendChild(e));
+
+  let delay = 250;
+  seq.forEach(e => { later(() => e.classList.add('in'), delay); delay += 380; });
+
+  if (s.list) {
+    const ul = document.createElement('ul'); ul.className = 'list';
+    const step = (s.bloomTo - s.bloom) / s.list.length;
+    s.list.forEach((t, i) => {
+      const li = document.createElement('li'); li.className = 'ln';
+      li.innerHTML = bullet(BULLET_COLORS[i % 4]);
+      const span = document.createElement('span'); span.textContent = fill(t); li.appendChild(span);
+      ul.appendChild(li);
+      later(() => { li.classList.add('in'); setBloom(s.bloom + step * (i + 1)); nod(); }, delay + 500 + i * 1500);
+    });
+    card.appendChild(ul);
+    delay += 500 + s.list.length * 1500;
+  }
+  if (s.sign) { const e = line('p', 'sign', s.sign); card.appendChild(e); later(() => e.classList.add('in'), delay); delay += 380; }
+  if (s.form) {
+    const ta = document.createElement('textarea');
+    ta.className = 'fb ln'; ta.rows = 4; ta.maxLength = 3000;
+    ta.placeholder = fill('พิมพ์ได้เลย {me}รออ่านอยู่');
+    const box = document.createElement('div'); box.className = 'actions ln';
+    const b = document.createElement('button'); b.className = 'btn primary';
+    b.innerHTML = ICONS.send; b.appendChild(document.createTextNode(fill('ส่งให้{me}')));
+    const st = document.createElement('p'); st.className = 'status'; st.setAttribute('role', 'status');
+    b.addEventListener('click', () => sendNote(ta.value.trim(), b, st));
+    box.appendChild(b);
+    card.append(ta, box, st);
+    later(() => ta.classList.add('in'), delay); delay += 300;
+    later(() => box.classList.add('in'), delay);
+  }
+  if (s.actions) {
+    const box = document.createElement('div'); box.className = 'actions ln';
+    for (const a of s.actions) {
+      const b = document.createElement('button'); b.className = 'btn ' + a.kind;
+      b.innerHTML = ICONS[a.icon] || '';
+      b.appendChild(document.createTextNode(fill(a.label)));
+      b.addEventListener('click', () => { if (a.choice) choice = a.choice; act(a.go); });
+      if (a.plead) {
+        b.addEventListener('pointerenter', pleadOn); b.addEventListener('focus', pleadOn);
+        b.addEventListener('pointerleave', pleadOff); b.addEventListener('blur', pleadOff);
+      }
+      box.appendChild(b);
+    }
+    card.appendChild(box);
+    later(() => box.classList.add('in'), delay + 200);
+  }
+}
+
+/* คำตอบของป๋วย: 'yes' = ให้อภัย, 'no' = ยังไม่ให้อภัย */
+let choice = '';
+function pleadOn()  { $('bear').classList.add('plead'); say('ฮือ...'); }
+function pleadOff() { $('bear').classList.remove('plead'); if (current >= 0) say(SCENES[current].say); }
+
+async function sendNote(text, btn, status) {
+  if (!text) { status.textContent = 'พิมพ์อะไรสักหน่อยก่อนนะ'; return; }
+  const answer = choice === 'yes' ? 'ให้อภัยแล้ว' : choice === 'no' ? 'ยังไม่ให้อภัย' : '-';
+  const subject = fill('ข้อความจาก{her} ถึง{me}');
+  if (CONFIG.formEndpoint) {
+    btn.disabled = true; status.textContent = 'กำลังส่ง...';
+    try {
+      const r = await fetch(CONFIG.formEndpoint, {
+        method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+        body: JSON.stringify({ _subject:subject, message:text, answer, sent_at:new Date().toLocaleString('th-TH') }),
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      show(12);
+    } catch (e) {
+      console.warn(e);
+      status.textContent = 'ส่งไม่สำเร็จ ลองกดอีกครั้งนะ';
+      btn.disabled = false;
+    }
+  } else if (CONFIG.mailTo) {
+    location.href = `mailto:${CONFIG.mailTo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text + '\n\n(' + answer + ')')}`;
+    show(12);
+  } else {
+    console.warn('ยังไม่ได้ตั้ง CONFIG.formEndpoint หรือ CONFIG.mailTo ข้อความจึงยังไม่ถูกส่งไปไหน');
+    try { localStorage.setItem('note-' + Date.now(), text); } catch (_) {}
+    show(12);
+  }
+}
+
+function act(go) {
+  if (go === 'start') { Music.start(); $('mute').classList.remove('hidden'); show(1); }
+  else if (go === 'hide') { card.classList.add('away'); $('peek').classList.remove('hidden'); }
+  else show(go);
+}
+
+function show(i) {
+  if (i < 0 || i >= SCENES.length || i === current) return;
+  timers.forEach(clearTimeout); timers = [];
+  const s = SCENES[i], first = current === -1;
+  current = i;
+  card.classList.remove('show', 'away');
+  $('peek').classList.add('hidden');
+  applyEnv(s);
+  later(() => { build(s); card.classList.add('show'); }, first ? 300 : 550);
+
+  const inStory = i > 0 && i < STORY_LEN - 1;
+  nav.classList.toggle('hidden', i === 0 || i >= STORY_LEN);
+  $('prev').disabled = i <= 1;
+  $('next').style.display = inStory ? '' : 'none';
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === Math.min(i, STORY_LEN - 1)));
+}
+
+$('next').addEventListener('click', () => { if (current > 0 && current < STORY_LEN - 1) show(current + 1); });
+$('prev').addEventListener('click', () => { if (current > 1 && current < STORY_LEN) show(current - 1); });
+$('mute').addEventListener('click', e => e.currentTarget.classList.toggle('muted', Music.toggleMute()));
+$('peek').addEventListener('click', () => { card.classList.remove('away'); $('peek').classList.add('hidden'); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if ((e.key === 'ArrowRight' || e.key === ' ') && current > 0 && current < STORY_LEN - 1) { e.preventDefault(); show(current + 1); }
+  if (e.key === 'ArrowLeft' && current > 1 && current < STORY_LEN) show(current - 1);
+});
+
+show(0);
+</script>
+</body>
+</html>
